@@ -1,4 +1,5 @@
 from fastapi import FastAPI, UploadFile, Form, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
@@ -170,22 +171,31 @@ def process_video_stream(video_path, exercise, compat_name=None):
 
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 analyzers = {}
 
 VIDEO_FOLDER = Path(__file__).parent.parent / "video"
 VIDEO_FOLDER.mkdir(exist_ok=True)
 
 STATIC_DIR = Path(__file__).parent / "static"
-if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+# HTML serving is disabled for API-only use
 
 
 @app.get("/")
 async def root():
-    html_file = STATIC_DIR / "index.html"
-    if html_file.exists():
-        return FileResponse(str(html_file))
-    return {"message": "Welcome to Fitness Posture AI"}
+    return {
+        "status": "online",
+        "service": "Fitness Posture AI",
+        "endpoints": ["/analyze", "/api/analyze-video", "/api/videos"]
+    }
 
 
 @app.get("/video/{filename}")
