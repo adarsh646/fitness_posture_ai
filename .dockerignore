@@ -1,0 +1,6 @@
+.venv
+.venv_local
+__pycache__
+.idea
+.git
+video/*_compat.mp4
